@@ -1,0 +1,16 @@
+{
+  // GAMELOGIC §10.5 Boss Fields. One boss per ante, drawn uniformly (bosses RNG stream) from the eligible ones.
+  // "event": the environment event the boss forces (an id from events.json; needs tuning.bosses.eventBossesEnabled).
+  // "eventCooldownMs" / "eventRadius": the boss's twist on that event (The Dune: gust every 10 s; The Veil: Fog radius 1).
+  // "shape": "rect" or "hex" (hex needs tuning.bosses.hexBossesEnabled, on since M6; with hexBossesFromHexAnte it is
+  // drawn only from tuning.run.hexFromAnte). A hex boss's board is a hex of the Boss Field's radius (GAMELOGIC §11.1).
+  // Twists without an event: "comboWindowMs" (added to the combo window), "densityBonus" (added to the density).
+  "bosses": [
+    { "id": "the_dune",      "name": "The Dune",      "event": "sandstorm", "eventCooldownMs": 10000, "text": "Sandstorm, a gust every 10 s" },
+    { "id": "the_veil",      "name": "The Veil",      "event": "fog", "eventRadius": 1, "text": "Fog with radius 1" },
+    { "id": "the_hive",      "name": "The Hive",      "shape": "hex", "densityBonus": 0.05, "text": "Hex board, +5% density" },
+    { "id": "the_hourglass", "name": "The Hourglass", "comboWindowMs": -1500,   "text": "Combo window -1.5 s" },
+    { "id": "the_quake",     "name": "The Quake",     "event": "aftershock", "text": "Aftershock: mines shift" },
+    { "id": "the_liar",      "name": "The Liar",      "event": "mirage",     "text": "Mirage: some numbers lie" }
+  ]
+}

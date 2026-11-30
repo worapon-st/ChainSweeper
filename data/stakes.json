@@ -1,0 +1,20 @@
+{
+  // GAMELOGIC §11.2 stakes, lowest first. A stake includes every stake above it in this list ("stakes stack
+  // downward: Green includes Red"). Stake n is unlocked by winning a run on stake n - 1 (tuning.meta).
+  // "rules" keys (shared with kits.json; all optional, how they stack in brackets):
+  //   startingHearts n (replaces), heartsDelta n (sum), comboWindowMs ms (sum), targetMult x (product),
+  //   shopPriceDelta n (sum: item and consumable prices), consumablePrices { id: price } (later replaces earlier),
+  //   interestCap n (later replaces), itemSlots n (sum), boardShape "rect"|"hex", forcedEvent "<event id>",
+  //   noGuess bool (any false turns it off), guessRewardMult x (product), startingItems [ids] (appended),
+  //   extraEventWeights { id: weight } (lets that event be rolled on Small/Big Fields with this weight).
+  "stakes": [
+    { "id": "white",  "name": "White",  "text": "Base game", "rules": {} },
+    { "id": "red",    "name": "Red",    "text": "-1 heart", "rules": { "heartsDelta": -1 } },
+    { "id": "green",  "name": "Green",  "text": "Targets x1.2", "rules": { "targetMult": 1.2 } },
+    { "id": "black",  "name": "Black",  "text": "Mirage can appear on any board", "rules": { "extraEventWeights": { "mirage": 15 } } },
+    { "id": "blue",   "name": "Blue",   "text": "Combo window -0.5 s", "rules": { "comboWindowMs": -500 } },
+    { "id": "purple", "name": "Purple", "text": "Shop prices +$1", "rules": { "shopPriceDelta": 1 } },
+    { "id": "orange", "name": "Orange", "text": "Re-roll Weather costs $8", "rules": { "consumablePrices": { "reroll_weather": 8 } } },
+    { "id": "gold",   "name": "Gold",   "text": "Targets x1.5 and interest cap $3", "rules": { "targetMult": 1.5, "interestCap": 3 } }
+  ]
+}

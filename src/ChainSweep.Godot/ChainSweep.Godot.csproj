@@ -1,0 +1,19 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>ChainSweep.Godot</RootNamespace>
+    <!-- Godot hosts the runtime through hostfxr and reads this assembly's runtimeconfig.json:
+         lets the net8.0 game run on a machine that only has a newer .NET runtime (same as the tests). -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChainSweep.Core\ChainSweep.Core.csproj" />
+  </ItemGroup>
+
+</Project>

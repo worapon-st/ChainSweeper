@@ -1,0 +1,16 @@
+{
+  "_comment": "Locked pixel-filter settings (ASSETBUILD.md §1). Chosen 2026-11-27 from the shovel / metronome / piggy_bank test icons.",
+  "downsample": "mode",
+  "alpha_threshold": 0.5,
+  "key_tolerance": 120,
+  "outline": "1A1F24",
+  "dither": "off",
+  "source_px_per_target_px": 32,
+  "subject_fit": "28 of 32 px (leave 2 px each side for the outline)",
+  "min_feature_target_px": 2,
+  "palettes": {
+    "chips_item": "chip,chip_dark,ivory,ash,stone,stone_dark,stone_light,paper",
+    "mult_item": "mult,mult_dark,ivory,paper,ash,stone_dark",
+    "money_item": "gold,gold_dark,ivory,paper,stone_dark"
+  }
+}

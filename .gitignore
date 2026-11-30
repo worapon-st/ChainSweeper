@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+BenchmarkDotNet.Artifacts/
+*.nupkg
+
+# Godot 4
+.godot/
+.import/
+*.translation
+mono_crash.*.json
+/android/
+
+# OS
+.DS_Store
+Thumbs.db
+build/

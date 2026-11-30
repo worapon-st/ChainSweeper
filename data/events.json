@@ -1,0 +1,48 @@
+{
+  // GAMELOGIC §10 environment events. One per board (EventScheduler owns the single active event).
+  // Common keys: id, name, type (debuff | buff | mixed), weight (§10.4 roll weight; 0 = never rolled),
+  // bossOnly (only a boss can bring it), text (event card). Every other key is that event's parameter and is
+  // required for it (unknown keys fail at load). Boss twists (bosses.json) may override cooldownMs / radius.
+  "events": [
+    {
+      "id": "sandstorm", "name": "Sandstorm", "type": "debuff", "weight": 20,
+      "text": "Every 15 s a gust buries 4-8 open tiles in sand. Sand is safe; dig it again to read its number.",
+      "cooldownMs": 15000, "warningMs": 2000, "tilesMin": 4, "tilesMax": 8, "cursorSafeRadius": 1
+    },
+    {
+      "id": "fog", "name": "Fog", "type": "debuff", "weight": 20,
+      "text": "You only see numbers within 2 tiles of the cursor.",
+      "radius": 2
+    },
+    {
+      "id": "flood", "name": "Flood", "type": "debuff", "weight": 15,
+      "text": "Every 20 actions the water rises a row. Tiles under water can't be dug; an open 0 drains its neighbours.",
+      "cooldownActions": 20, "rowsPerRise": 1, "recedeWhenNoDryTile": true, "hexRisesByRow": true
+    },
+    {
+      "id": "eclipse", "name": "Eclipse", "type": "debuff", "weight": 15,
+      "text": "Numbers fade 2.5 s after they open. Hover a tile to see its number again.",
+      "fadeMs": 2500
+    },
+    {
+      "id": "gold_rush", "name": "Gold Rush", "type": "buff", "weight": 15,
+      "text": "5 hidden safe tiles hold gold veins: +$2 each when dug. They glint.",
+      "veins": 5, "goldPerVein": 2, "paysOnCascade": true
+    },
+    {
+      "id": "blood_moon", "name": "Blood Moon", "type": "mixed", "weight": 15,
+      "text": "Combo window -1 s. Final Mult x2.",
+      "comboWindowMs": -1000, "finalMult": 2
+    },
+    {
+      "id": "aftershock", "name": "Aftershock", "type": "debuff", "weight": 0, "bossOnly": true,
+      "text": "Every 30 s a hidden mine shifts to a neighbouring tile. Changed numbers flash.",
+      "cooldownMs": 30000, "flashMs": 1000, "cursorSafeRadius": 1, "attempts": 10, "canMoveFlaggedMines": false
+    },
+    {
+      "id": "mirage", "name": "Mirage", "type": "debuff", "weight": 0, "bossOnly": true,
+      "text": "3 open numbers are wrong by 1 and shimmer.",
+      "liars": 3, "offset": 1, "attemptsPerAction": 3
+    }
+  ]
+}

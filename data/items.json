@@ -1,0 +1,445 @@
+{
+  // GAMELOGIC §8. Compiled once at load (ARCHITECTURE §8); anything unsupported fails at load.
+  // Triggers: OnAction (ops), Passive (stats), and named behaviour hooks (ItemBehaviours.cs) on any trigger the
+  // behaviour handles. An item may list an OnAction behaviour and OnAction ops side by side (Fossil).
+  // Value: a number, or { "per": combo|directTiles|cascadeTiles|revealedTiles|correctFlags|chordBonus|clickDistance|
+  //   flagsAroundTarget|flags|comboMsLeft|heartsLost|emptySlots|slotCounter|boardCounter|fogEdgeChips,
+  //   "every", "amount", "base", "cap", and for tiles "numberAtLeast", "numberEquals", "parity" (odd|even) }
+  //   = base + floor(min(count, cap) / every) x amount.
+  // Conditions ("if"): comboAtLeast, directHasPair, directOnEdge, action (Dig|Chord|Scan|SandRedig|Dynamite),
+  //   boardShape (rect|hex), event (an events.json id), cascadeAtLeast, firstAction, flagsAllCorrect, flagsAtLeast,
+  //   directFullHouse, revealedSameNumberMinTiles, completesLine, directNearCentre (radius), slot (1-based or "last"),
+  //   armed (the behaviour's board counter > 0), tiles { of: revealed|direct, numberEquals|numberAtLeast,
+  //   countAtLeast|countEquals }.
+  // Passive stats: comboWindowMs, interestCap, extraHeartsPerMineHit, fogRadius, sandRedigAsDirect, multPerComboBonus,
+  //   windowMsPerCombo, windowMsPerComboMax, tempoWithinMs, tempoExtraCombo, flagRefillMs, freeRerollsPerShop,
+  //   seeSandNumbers, floodDrainRows, eclipseFadeMs, ignoreEventWindowPenalty, seismographMs, blindfoldMs, noFlags.
+  // Optional: "onPurchase": { "hearts": n, "gold": n }, "sellPrice": n (overrides floor(price / divisor)),
+  //   "sellGrowthPerBoard": n, "cashOut": { goldPerCorrectFlag, gold, maxComboAtLeast, boards, scorePerCorrectFlag },
+  //   "copies": right|neighbours (Mirror / Twin Engines: no ops of their own). Unknown keys fail at load.
+  "items": [
+    {
+      "id": "shovel", "name": "Shovel", "rarity": "Common", "price": 4,
+      "text": "+10 Chips per action",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": 10 } ] } ]
+    },
+    {
+      "id": "big_numbers", "name": "Big Numbers", "rarity": "Common", "price": 5,
+      "text": "+8 Chips per direct tile with number 3 or more",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "directTiles", "numberAtLeast": 3, "amount": 8 } } ] } ]
+    },
+    {
+      "id": "landslide", "name": "Landslide", "rarity": "Uncommon", "price": 6,
+      "text": "Cascade tiles +5 Chips each",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "cascadeTiles", "amount": 5 } } ] } ]
+    },
+    {
+      "id": "chord_master", "name": "Chord Master", "rarity": "Uncommon", "price": 6,
+      "text": "Chord bonus x3 (+60 Chips instead of +20)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "chordBonus", "amount": 2 }, "if": { "action": "Chord" } } ] } ]
+    },
+    {
+      "id": "hex_key", "name": "Hex Key", "rarity": "Uncommon", "price": 6,
+      "text": "+25 Chips per action on hex boards",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": 25, "if": { "boardShape": "hex" } } ] } ]
+    },
+    {
+      "id": "corner_store", "name": "Corner Store", "rarity": "Common", "price": 4,
+      "text": "+30 Chips when a direct tile is on the board edge",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": 30, "if": { "directOnEdge": true } } ] } ]
+    },
+    {
+      "id": "sand_sifter", "name": "Sand Sifter", "rarity": "Uncommon", "price": 5,
+      "text": "Re-dug sand tiles score as direct tiles",
+      "triggers": [ { "on": "Passive", "stats": { "sandRedigAsDirect": 1 } } ]
+    },
+    {
+      "id": "metronome", "name": "Metronome", "rarity": "Common", "price": 5,
+      "text": "+1 Mult per 5 combo",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "combo", "every": 5, "amount": 1 } } ] } ]
+    },
+    {
+      "id": "pair_up", "name": "Pair Up", "rarity": "Common", "price": 4,
+      "text": "+3 Mult if the action's direct tiles include two equal numbers",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 3, "if": { "directHasPair": true } } ] } ]
+    },
+    {
+      "id": "lucky_seven", "name": "Lucky Seven", "rarity": "Rare", "price": 8,
+      "text": "+7 Mult per direct 7 revealed (rect boards)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "directTiles", "numberEquals": 7, "amount": 7 }, "if": { "boardShape": "rect" } } ] } ]
+    },
+    {
+      "id": "fog_lamp", "name": "Fog Lamp", "rarity": "Uncommon", "price": 6,
+      "text": "x1.5 Mult during Fog; Fog radius +1",
+      "triggers": [
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 1.5, "if": { "event": "fog" } } ] },
+        { "on": "Passive", "stats": { "fogRadius": 1 } }
+      ]
+    },
+    {
+      "id": "hot_streak", "name": "Hot Streak", "rarity": "Uncommon", "price": 7,
+      "text": "x1.5 Mult while combo is 10 or more",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 1.5, "if": { "comboAtLeast": 10 } } ] } ]
+    },
+    {
+      "id": "defusers_calm", "name": "Defuser's Calm", "rarity": "Uncommon", "price": 6,
+      "text": "+1 Mult per correct flag on the board",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "correctFlags", "amount": 1 } } ] } ]
+    },
+    {
+      "id": "glass_cannon", "name": "Glass Cannon", "rarity": "Rare", "price": 8,
+      "text": "x3 Mult; a mine dig costs 2 hearts",
+      "triggers": [
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 3 } ] },
+        { "on": "Passive", "stats": { "extraHeartsPerMineHit": 1 } }
+      ]
+    },
+    {
+      "id": "hourglass", "name": "Hourglass", "rarity": "Uncommon", "price": 6,
+      "text": "Combo window +1 s",
+      "triggers": [ { "on": "Passive", "stats": { "comboWindowMs": 1000 } } ]
+    },
+    {
+      "id": "second_wind", "name": "Second Wind", "rarity": "Uncommon", "price": 6,
+      "text": "The first mine dig of each board doesn't break the combo",
+      "triggers": [
+        { "on": "OnBoardStart", "behaviour": "second_wind" },
+        { "on": "OnMineHit", "behaviour": "second_wind" }
+      ]
+    },
+    {
+      "id": "spare_heart", "name": "Spare Heart", "rarity": "Common", "price": 5,
+      "text": "+1 heart on purchase (then sells for $0)",
+      "onPurchase": { "hearts": 1 }, "sellPrice": 0,
+      "triggers": []
+    },
+    {
+      "id": "piggy_bank", "name": "Piggy Bank", "rarity": "Common", "price": 4,
+      "text": "Interest cap +$5",
+      "triggers": [ { "on": "Passive", "stats": { "interestCap": 5 } } ]
+    },
+    {
+      "id": "dowsing_rod", "name": "Dowsing Rod", "rarity": "Uncommon", "price": 5,
+      "text": "On combo break, one safe hidden tile glows for 2 s",
+      "triggers": [ { "on": "OnComboBreak", "behaviour": "dowsing_rod", "params": { "glowMs": 2000 } } ]
+    },
+    {
+      "id": "chain_reactor", "name": "Chain Reactor", "rarity": "Legendary", "price": 0,
+      "text": "x(1 + 0.1 x combo) Mult",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": { "per": "combo", "base": 1, "amount": 0.1 } } ] } ]
+    },
+
+    // ---- Items+ (GAMELOGIC §8.5–8.6) ----
+    // Chips
+    {
+      "id": "prospector", "name": "Prospector", "rarity": "Common", "price": 4,
+      "text": "+2 Chips per tile opened",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "revealedTiles", "amount": 2 } } ] } ]
+    },
+    {
+      "id": "odd_one", "name": "Odd One", "rarity": "Common", "price": 4,
+      "text": "+6 Chips per direct tile with an odd number",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "directTiles", "parity": "odd", "amount": 6 } } ] } ]
+    },
+    {
+      "id": "even_keel", "name": "Even Keel", "rarity": "Common", "price": 4,
+      "text": "+6 Chips per direct tile with an even number (not 0)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "directTiles", "parity": "even", "amount": 6 } } ] } ]
+    },
+    {
+      "id": "long_shot", "name": "Long Shot", "rarity": "Uncommon", "price": 5,
+      "text": "+4 Chips per tile between this action and the last one (max 15 tiles)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "clickDistance", "amount": 4, "cap": 15 } } ] } ]
+    },
+    {
+      "id": "clean_sweep", "name": "Clean Sweep", "rarity": "Uncommon", "price": 6,
+      "text": "+100 Chips when an action opens the last safe tile of a row or column (hex: any line)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": 100, "if": { "completesLine": true } } ] } ]
+    },
+    // +Mult
+    {
+      "id": "first_blood", "name": "First Blood", "rarity": "Common", "price": 4,
+      "text": "+8 Mult on the board's first action",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 8, "if": { "firstAction": true } } ] } ]
+    },
+    {
+      "id": "perfect_read", "name": "Perfect Read", "rarity": "Uncommon", "price": 6,
+      "text": "+4 Mult while you have flags and every one is on a mine",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 4, "if": { "flagsAtLeast": 1, "flagsAllCorrect": true } } ] } ]
+    },
+    {
+      "id": "sharpshooter", "name": "Sharpshooter", "rarity": "Common", "price": 5,
+      "text": "+2 Mult per flag next to the action's tile",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "flagsAroundTarget", "amount": 2 } } ] } ]
+    },
+    {
+      "id": "full_house", "name": "Full House", "rarity": "Rare", "price": 7,
+      "text": "+15 Mult if the direct tiles hold three of one number and two of another",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 15, "if": { "directFullHouse": true } } ] } ]
+    },
+    {
+      "id": "centre_stage", "name": "Centre Stage", "rarity": "Common", "price": 4,
+      "text": "+4 Mult when a direct tile is within 2 tiles of the board's centre",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 4, "if": { "directNearCentre": 2 } } ] } ]
+    },
+    {
+      "id": "steady_hand", "name": "Steady Hand", "rarity": "Uncommon", "price": 5,
+      "text": "+1 Mult per 0.5 s left on the combo bar when you act (max +8)",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "comboMsLeft", "every": 500, "amount": 1, "cap": 4000 } } ] } ]
+    },
+    // xMult
+    {
+      "id": "monochrome", "name": "Monochrome", "rarity": "Rare", "price": 8,
+      "text": "x2 Mult when an action opens 2+ tiles that all show the same number",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 2, "if": { "revealedSameNumberMinTiles": 2 } } ] } ]
+    },
+    {
+      "id": "glass_heart", "name": "Glass Heart", "rarity": "Rare", "price": 7,
+      "text": "x(1 + 0.5 per heart lost this run) Mult",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": { "per": "heartsLost", "base": 1, "amount": 0.5 } } ] } ]
+    },
+    {
+      "id": "big_bang", "name": "Big Bang", "rarity": "Uncommon", "price": 6,
+      "text": "x1.5 Mult when a cascade opens 15 tiles or more",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 1.5, "if": { "cascadeAtLeast": 15 } } ] } ]
+    },
+    // Scaling (the counter is saved with the slot)
+    {
+      "id": "fossil", "name": "Fossil", "rarity": "Uncommon", "price": 6,
+      "text": "+1 Chips per 0 opened this run (grows)",
+      "triggers": [
+        { "on": "OnAction", "behaviour": "count_zeros" },
+        { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "slotCounter", "amount": 1 } } ] }
+      ]
+    },
+    {
+      "id": "pickaxe_collection", "name": "Pickaxe Collection", "rarity": "Rare", "price": 7,
+      "text": "+2 Mult per board Full Cleared while held (grows)",
+      "triggers": [
+        { "on": "OnBoardEnd", "behaviour": "count_full_clears" },
+        { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "slotCounter", "amount": 2 } } ] }
+      ]
+    },
+    {
+      "id": "bounty_hunter", "name": "Bounty Hunter", "rarity": "Uncommon", "price": 6,
+      "text": "+1 Mult per 2 correct flags left at the end of each board (grows)",
+      "triggers": [
+        { "on": "OnBoardEnd", "behaviour": "count_correct_flags" },
+        { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "slotCounter", "every": 2, "amount": 1 } } ] }
+      ]
+    },
+    {
+      "id": "rolling_stone", "name": "Rolling Stone", "rarity": "Rare", "price": 8,
+      "text": "x(1 + 0.25 per board in a row without a combo break) Mult; any break resets it",
+      "triggers": [
+        { "on": "OnComboBreak", "behaviour": "rolling_stone" },
+        { "on": "OnBoardEnd", "behaviour": "rolling_stone" },
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": { "per": "slotCounter", "base": 1, "amount": 0.25 } } ] }
+      ]
+    },
+    {
+      "id": "snowball", "name": "Snowball", "rarity": "Uncommon", "price": 6,
+      "text": "+3 Mult per combo tier reached since your last mine dig (grows)",
+      "triggers": [
+        { "on": "OnComboTier", "behaviour": "snowball" },
+        { "on": "OnMineHit", "behaviour": "snowball" },
+        { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "slotCounter", "amount": 3 } } ] }
+      ]
+    },
+    {
+      "id": "ledger", "name": "Ledger", "rarity": "Common", "price": 4,
+      "text": "Sells for $1 more per board held",
+      "sellGrowthPerBoard": 1,
+      "triggers": []
+    },
+    // Combo and time
+    {
+      "id": "overclock", "name": "Overclock", "rarity": "Rare", "price": 8,
+      "text": "Combo Mult +0.25 per combo (0.75 instead of 0.5)",
+      "triggers": [ { "on": "Passive", "stats": { "multPerComboBonus": 0.25 } } ]
+    },
+    {
+      "id": "tuning_fork", "name": "Tuning Fork", "rarity": "Uncommon", "price": 6,
+      "text": "Combo window +0.05 s per combo (max +1.5 s)",
+      "triggers": [ { "on": "Passive", "stats": { "windowMsPerCombo": 50, "windowMsPerComboMax": 1500 } } ]
+    },
+    {
+      "id": "tempo_lock", "name": "Tempo Lock", "rarity": "Uncommon", "price": 6,
+      "text": "An action within 0.6 s of the last one counts +1 extra combo",
+      "triggers": [ { "on": "Passive", "stats": { "tempoWithinMs": 600, "tempoExtraCombo": 1 } } ]
+    },
+    {
+      "id": "encore", "name": "Encore", "rarity": "Rare", "price": 7,
+      "text": "After a combo of 10+ breaks, the next action gets x3 Mult",
+      "triggers": [
+        { "on": "OnComboBreak", "behaviour": "encore", "params": { "minCombo": 10 } },
+        { "on": "OnAction", "behaviour": "encore" },
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 3, "if": { "armed": true } } ] }
+      ]
+    },
+    {
+      "id": "safety_net", "name": "Safety Net", "rarity": "Uncommon", "price": 6,
+      "text": "The first combo break of each board keeps half the combo",
+      "triggers": [ { "on": "OnComboBreak", "behaviour": "safety_net", "params": { "divisor": 2 } } ]
+    },
+    // Flags
+    {
+      "id": "calm_mind", "name": "Calm Mind", "rarity": "Uncommon", "price": 5,
+      "text": "Placing a flag adds 0.5 s to the combo bar (once per tile)",
+      "triggers": [ { "on": "Passive", "stats": { "flagRefillMs": 500 } } ]
+    },
+    {
+      "id": "mind_reader", "name": "Mind Reader", "rarity": "Rare", "price": 7,
+      "text": "The first wrong flag of each board shakes",
+      "triggers": [ { "on": "OnFlag", "behaviour": "mind_reader" } ]
+    },
+    // Economy
+    {
+      "id": "flag_bearer", "name": "Flag Bearer", "rarity": "Uncommon", "price": 5,
+      "text": "Cash out: +$1 per correct flag",
+      "cashOut": { "goldPerCorrectFlag": 1 },
+      "triggers": []
+    },
+    {
+      "id": "tip_jar", "name": "Tip Jar", "rarity": "Common", "price": 4,
+      "text": "Cash out: +$3 if the board's best combo was 15+",
+      "cashOut": { "gold": 3, "maxComboAtLeast": 15 },
+      "triggers": []
+    },
+    {
+      "id": "loan_shark", "name": "Loan Shark", "rarity": "Uncommon", "price": 0,
+      "text": "+$10 now; -$3 at each of the next 4 cash outs. Can't be sold until paid off",
+      "onPurchase": { "gold": 10 }, "sellPrice": 0,
+      "cashOut": { "gold": -3, "boards": 4 },
+      "triggers": []
+    },
+    {
+      "id": "coupon", "name": "Coupon", "rarity": "Uncommon", "price": 6,
+      "text": "1 free reroll in every shop",
+      "triggers": [ { "on": "Passive", "stats": { "freeRerollsPerShop": 1 } } ]
+    },
+    {
+      "id": "golden_shovel", "name": "Golden Shovel", "rarity": "Uncommon", "price": 6,
+      "text": "+$1 per 40 tiles opened",
+      "triggers": [ { "on": "OnAction", "behaviour": "gold_per_tiles", "params": { "tiles": 40, "gold": 1 } } ]
+    },
+    {
+      "id": "treasure_map", "name": "Treasure Map", "rarity": "Common", "price": 4,
+      "text": "After the first action, one hidden safe tile glints: +$4 when it opens",
+      "triggers": [
+        { "on": "OnAction", "behaviour": "treasure_map", "params": { "gold": 4 } },
+        { "on": "OnReveal", "behaviour": "treasure_map" }
+      ]
+    },
+    {
+      "id": "planted_charges", "name": "Planted Charges", "rarity": "Rare", "price": 8,
+      "text": "Cash out: +2% board score per correct flag",
+      "cashOut": { "scorePerCorrectFlag": 0.02 },
+      "triggers": []
+    },
+    // Event synergy
+    {
+      "id": "goggles", "name": "Goggles", "rarity": "Common", "price": 4,
+      "text": "Sand tiles still show their number faintly",
+      "triggers": [ { "on": "Passive", "stats": { "seeSandNumbers": 1 } } ]
+    },
+    {
+      "id": "dune_rider", "name": "Dune Rider", "rarity": "Uncommon", "price": 6,
+      "text": "After each Sandstorm gust, the next 3 actions get x2 Mult",
+      "triggers": [
+        { "on": "OnEvent", "behaviour": "dune_rider", "params": { "event": "sandstorm", "actions": 3 } },
+        { "on": "OnAction", "behaviour": "dune_rider" },
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 2, "if": { "armed": true } } ] }
+      ]
+    },
+    {
+      "id": "night_vision", "name": "Night Vision", "rarity": "Uncommon", "price": 5,
+      "text": "During Fog, tiles opened at the edge of your sight score their tile Chips again",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddChips", "value": { "per": "fogEdgeChips", "amount": 1 }, "if": { "event": "fog" } } ] } ]
+    },
+    {
+      "id": "life_jacket", "name": "Life Jacket", "rarity": "Common", "price": 4,
+      "text": "During Flood, a dig next to the water makes it recede 1 row",
+      "triggers": [ { "on": "Passive", "stats": { "floodDrainRows": 1 } } ]
+    },
+    {
+      "id": "photographic_memory", "name": "Photographic Memory", "rarity": "Common", "price": 4,
+      "text": "During Eclipse, numbers stay 2.5 s longer",
+      "triggers": [ { "on": "Passive", "stats": { "eclipseFadeMs": 2500 } } ]
+    },
+    {
+      "id": "moon_pact", "name": "Moon Pact", "rarity": "Uncommon", "price": 6,
+      "text": "Events can't shorten your combo window (Blood Moon keeps its x2)",
+      "triggers": [ { "on": "Passive", "stats": { "ignoreEventWindowPenalty": 1 } } ]
+    },
+    {
+      "id": "seismograph", "name": "Seismograph", "rarity": "Uncommon", "price": 5,
+      "text": "Aftershock: the mine that will move is shown 3 s before it moves",
+      "triggers": [ { "on": "Passive", "stats": { "seismographMs": 3000 } } ]
+    },
+    // Position and copy (slot order matters: slot 1 is the left end)
+    {
+      "id": "mirror", "name": "Mirror", "rarity": "Rare", "price": 8,
+      "text": "Copies the scoring of the item to its right",
+      "copies": "right",
+      "triggers": []
+    },
+    {
+      "id": "twin_engines", "name": "Twin Engines", "rarity": "Rare", "price": 9,
+      "text": "The items on both sides score twice",
+      "copies": "neighbours",
+      "triggers": []
+    },
+    {
+      "id": "leader", "name": "Leader", "rarity": "Uncommon", "price": 6,
+      "text": "x1.5 Mult while in slot 1",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 1.5, "if": { "slot": 1 } } ] } ]
+    },
+    {
+      "id": "anchor", "name": "Anchor", "rarity": "Uncommon", "price": 6,
+      "text": "+10 Mult while in the last slot",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": 10, "if": { "slot": "last" } } ] } ]
+    },
+    {
+      "id": "minimalist", "name": "Minimalist", "rarity": "Common", "price": 4,
+      "text": "+3 Mult per empty item slot",
+      "triggers": [ { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "emptySlots", "amount": 3 } } ] } ]
+    },
+    // Risk
+    {
+      "id": "blindfold", "name": "Blindfold", "rarity": "Rare", "price": 7,
+      "text": "x2 Mult; numbers vanish 1.5 s after their tile opens",
+      "triggers": [
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 2 } ] },
+        { "on": "Passive", "stats": { "blindfoldMs": 1500 } }
+      ]
+    },
+    {
+      "id": "daredevil", "name": "Daredevil", "rarity": "Uncommon", "price": 6,
+      "text": "x1.75 Mult; you can't place flags",
+      "triggers": [
+        { "on": "OnAction", "ops": [ { "op": "MulMult", "value": 1.75 } ] },
+        { "on": "Passive", "stats": { "noFlags": 1 } }
+      ]
+    },
+    {
+      "id": "hot_potato", "name": "Hot Potato", "rarity": "Uncommon", "price": 5,
+      "text": "+1 Mult per action this board; an action that starts a new combo costs $1",
+      "triggers": [
+        { "on": "OnAction", "behaviour": "hot_potato", "params": { "goldCost": 1 } },
+        { "on": "OnAction", "ops": [ { "op": "AddMult", "value": { "per": "boardCounter", "amount": 1 } } ] }
+      ]
+    },
+    {
+      "id": "gamblers_coin", "name": "Gambler's Coin", "rarity": "Uncommon", "price": 5,
+      "text": "Each action flips a coin: x2 Mult or x0.5 Mult",
+      "triggers": [
+        { "on": "OnAction", "behaviour": "coin_flip", "params": { "winChance": 0.5 } },
+        { "on": "OnAction", "ops": [
+          { "op": "MulMult", "value": 2, "if": { "armed": true } },
+          { "op": "MulMult", "value": 0.5, "if": { "armed": false } }
+        ] }
+      ]
+    }
+  ]
+}

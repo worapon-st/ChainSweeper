@@ -1,0 +1,184 @@
+{
+  "generation": {
+    "noGuess": true,
+    "maxAttempts": 300,
+    "densityStepOnFail": 0.01
+  },
+  "solver": {
+    "maxEnumerationCells": 24,
+    "maxEnumerationNodes": 200000
+  },
+  "scoring": {
+    "directChipsBase": 10,
+    "directChipsPerNumber": 5,
+    "cascadeChipsBase": 3,
+    "cascadeChipsPerNumber": 1,
+    "chordBonusChips": 20,
+    "multBase": 1,
+    "multPerCombo": 0.5,
+    "skipIdentityItemOps": true
+  },
+  "combo": {
+    "comboPerAction": 1,
+    "windowMinMs": 1500,
+    "windowMaxMs": 8000,
+    "deadClickBreaksCombo": true,
+    "satisfiedNumberWithNothingToOpenIsDeadClick": false,
+    "tiers": [
+      { "minCombo": 0,  "windowMs": 5000, "name": "",          "rewardGold": 0 },
+      { "minCombo": 5,  "windowMs": 4500, "name": "NICE!",     "rewardGold": 1 },
+      { "minCombo": 10, "windowMs": 4000, "name": "GREAT!!",   "rewardGold": 0 },
+      { "minCombo": 20, "windowMs": 3500, "name": "INSANE!!!", "rewardGold": 0 },
+      { "minCombo": 40, "windowMs": 3000, "name": "CHAIN GOD", "rewardGold": 0 }
+    ]
+  },
+  "hearts": {
+    "startingHearts": 3,
+    "heartsPerMineHit": 1,
+    "maxHearts": 0
+  },
+  "board": {
+    "fullClearEndsBoard": true
+  },
+  "chord": {
+    "wrongFlagBreaksComboBeforeScoring": true
+  },
+  "items": {
+    "slotCount": 10,
+    "sellPriceDivisor": 2,
+    "allowDuplicateItems": false
+  },
+  "consumables": {
+    "slotCount": 4,
+    "canSell": true,
+    "sellPriceDivisor": 2,
+    "scanFlagsMines": false,
+    "surveyMapsUsableOffBoard": true,
+    "mulliganOnlyBeforeNextAction": true
+  },
+  "surveyMaps": {
+    "levels": [
+      { "chips": 0,  "mult": 0 },
+      { "chips": 15, "mult": 1 },
+      { "chips": 30, "mult": 2 },
+      { "chips": 45, "mult": 3 },
+      { "chips": 60, "mult": 4 }
+    ],
+    "countCascadeTiles": true
+  },
+  "economy": {
+    "startingGold": 4,
+    "boardRewardSmall": 3,
+    "boardRewardBig": 4,
+    "boardRewardBoss": 5,
+    "overflowStepOfTarget": 0.25,
+    "goldPerOverflowStep": 1,
+    "fullClearGold": 3,
+    "maxComboStep": 10,
+    "goldPerMaxComboStep": 1,
+    "interestStep": 5,
+    "goldPerInterestStep": 1,
+    "interestCap": 5,
+    "interestOnGoldBeforePayout": true,
+    "tierRewardsPaidAtCashOut": true,
+    "goldCanGoNegative": false
+  },
+  "shop": {
+    "itemOffers": 2,
+    "consumableOffers": 2,
+    "rerollBaseCost": 5,
+    "rerollCostStep": 1,
+    "rerollIncludesConsumables": true,
+    "legendaryInShop": false,
+    "rarityWeights": { "common": 70, "uncommon": 25, "rare": 4.5, "legendary": 0.5 }
+  },
+  "display": {
+    "scientificThreshold": 1000000000,
+    "scientificDecimals": 2,
+    "targetSignificantFigures": 3
+  },
+  "run": {
+    "winAnte": 8,
+    "endlessAfterWin": true,
+    "rectSizeAnte1": 9,
+    "rectSizePerAnte": 1,
+    "rectSizeMax": 16,
+    "sizeBonusBig": 1,
+    "sizeBonusBoss": 2,
+    "densityBase": 0.12,
+    "densityRange": 0.08,
+    "densityAnteScale": 4,
+    "densityMax": 0.20,
+    "hexFromAnte": 2,
+    "hexChance": 0.30,
+    "hexRadiusAnte1": 5,
+    "hexRadiusPerAnte": 0.5,
+    "hexRadiusMax": 8,
+    "hexDensityBonus": 0.03,
+    "hexDensityMax": 0.23
+  },
+  "targets": {
+    "baseSmall": 1000,
+    "baseBig": 1500,
+    "baseBoss": 2500,
+    "growth": 1.73,
+    "growthUntilAnte": 8,
+    "endlessGrowth": 2
+  },
+  "events": {
+    "chanceByAnte": [0, 0.25, 0.40, 0.50],
+    "chanceFirstAfterTable": 0.60,
+    "chanceStepAfterTable": 0.10,
+    "chanceMax": 1.0,
+    "replacedFirstCooldownFactor": 1.5,
+    "rerollWeatherOnBoss": false,
+    "rerollWeatherOnNormal": false
+  },
+  "bosses": {
+    "eventBossesEnabled": true,
+    "hexBossesEnabled": true,
+    "hexBossesFromHexAnte": true,
+    "tagFreeRerolls": 1
+  },
+  "meta": {
+    "minStartingHearts": 1,
+    "gentleComboWindowMs": 2000,
+    "gentleLossStreak": 3,
+    "gentleMaxAnte": 2,
+    "gentleAbandonCountsAsLoss": false,
+    "gentleRunsCountForUnlocks": true,
+    "stakeUnlocksPerKit": false,
+    "seededRunsCountForUnlocks": false,
+    "kitEventReplacesBossEvent": false,
+    "stakePriceOverrideIsFinal": true,
+    "stakeSurchargeOnRerolls": false,
+    "historyMax": 200
+  },
+  "endless": {
+    "chunkSize": 16,
+    "densityBase": 0.13,
+    "densityPerChunk": 0.002,
+    "densityMax": 0.22,
+    "startingHearts": 3,
+    "generateRadius": 1,
+    "frontierBand": 2,
+    "entrySidesRequired": 4,
+    "maxAttempts": 20,
+    "cacheChunkSpacing": 2,
+    "cacheOffers": 3,
+    "cacheOpensOnCascade": true,
+    "cacheIncludesLegendary": true,
+    "cacheExcludedItems": ["hex_key", "fog_lamp", "sand_sifter", "piggy_bank", "corner_store",
+      "goggles", "dune_rider", "night_vision", "life_jacket", "photographic_memory", "moon_pact", "seismograph",
+      "coupon", "ledger", "loan_shark", "flag_bearer", "tip_jar", "planted_charges", "golden_shovel", "treasure_map",
+      "pickaxe_collection", "bounty_hunter", "rolling_stone"],
+    "compactDistance": 6,
+    "maxChunkDistance": 1000,
+    "prefetchRadius": 2
+  },
+  "leaderboard": {
+    "maxEntries": 100,
+    "maxReplayCommands": 2000000,
+    "maxReplayBytes": 67108864
+  }
+}

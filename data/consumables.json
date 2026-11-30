@@ -1,0 +1,59 @@
+{
+  // GAMELOGIC §8.4, §8.7–8.9. "effect" is a closed set, each with exactly these keys:
+  //   Scan (radius 1), Freeze (durationMs), DoubleDown (mult), RerollWeather (none: only before the first dig),
+  //   SurveyMap (number 0..8: that number's level +1, §8.7), Charm (charm + its keys, §8.8:
+  //   Gold {tiles, gold}, Glass {tiles, mult, chance}, Echo {tiles}, Lucky {tiles, mult, chance}, Steel {tiles, mult}),
+  //   MetalDetector (radius), Dynamite (radius), Compass (durationMs), TimeStop (durationMs), Mulligan (none).
+  // Optional "weight" (default 1): the shop's pick weight. The nine maps share about the weight of three others.
+  "consumables": [
+    { "id": "scan", "name": "Scan", "price": 3, "effect": "Scan", "radius": 1,
+      "text": "Safely reveal the tile under the cursor and its neighbours: a 3x3 (rect) or a radius-1 hex (scores as one action)" },
+    { "id": "freeze", "name": "Freeze", "price": 3, "effect": "Freeze", "durationMs": 8000,
+      "text": "Pause the combo timer for 8 s" },
+    { "id": "double_down", "name": "Double Down", "price": 4, "effect": "DoubleDown", "mult": 2,
+      "text": "Next action's score x2" },
+    { "id": "reroll_weather", "name": "Re-roll Weather", "price": 4, "effect": "RerollWeather",
+      "text": "Replace this board's event (only before the first dig)" },
+
+    { "id": "map_0", "name": "Survey Map: 0", "price": 3, "effect": "SurveyMap", "number": 0, "weight": 0.35,
+      "text": "Level up 0s: more Chips per 0 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_1", "name": "Survey Map: 1", "price": 3, "effect": "SurveyMap", "number": 1, "weight": 0.35,
+      "text": "Level up 1s: more Chips per 1 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_2", "name": "Survey Map: 2", "price": 3, "effect": "SurveyMap", "number": 2, "weight": 0.35,
+      "text": "Level up 2s: more Chips per 2 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_3", "name": "Survey Map: 3", "price": 3, "effect": "SurveyMap", "number": 3, "weight": 0.35,
+      "text": "Level up 3s: more Chips per 3 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_4", "name": "Survey Map: 4", "price": 3, "effect": "SurveyMap", "number": 4, "weight": 0.35,
+      "text": "Level up 4s: more Chips per 4 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_5", "name": "Survey Map: 5", "price": 3, "effect": "SurveyMap", "number": 5, "weight": 0.35,
+      "text": "Level up 5s: more Chips per 5 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_6", "name": "Survey Map: 6", "price": 3, "effect": "SurveyMap", "number": 6, "weight": 0.35,
+      "text": "Level up 6s: more Chips per 6 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_7", "name": "Survey Map: 7", "price": 3, "effect": "SurveyMap", "number": 7, "weight": 0.35,
+      "text": "Level up 7s (rect only): more Chips per 7 opened and +Mult when one opens. Works in the shop" },
+    { "id": "map_8", "name": "Survey Map: 8", "price": 3, "effect": "SurveyMap", "number": 8, "weight": 0.35,
+      "text": "Level up 8s (rect only): more Chips per 8 opened and +Mult when one opens. Works in the shop" },
+
+    { "id": "charm_gold", "name": "Gold Charm", "price": 4, "effect": "Charm", "charm": "Gold", "tiles": 3, "gold": 2,
+      "text": "3 hidden safe tiles turn gold: +$2 when each one opens" },
+    { "id": "charm_glass", "name": "Glass Charm", "price": 4, "effect": "Charm", "charm": "Glass", "tiles": 2, "mult": 2, "chance": 0.25,
+      "text": "2 hidden safe tiles turn to glass: x2 Mult on the action that opens one; 1 in 4 shatters and breaks the combo" },
+    { "id": "charm_echo", "name": "Echo Charm", "price": 3, "effect": "Charm", "charm": "Echo", "tiles": 3,
+      "text": "3 hidden safe tiles echo: their tile Chips count twice" },
+    { "id": "charm_lucky", "name": "Lucky Charm", "price": 4, "effect": "Charm", "charm": "Lucky", "tiles": 3, "mult": 10, "chance": 0.5,
+      "text": "3 hidden safe tiles turn lucky: 1 in 2 gives +10 Mult on the action that opens it" },
+    { "id": "charm_steel", "name": "Steel Charm", "price": 5, "effect": "Charm", "charm": "Steel", "tiles": 2, "mult": 0.25,
+      "text": "2 hidden safe tiles turn to steel: every action gets x(1 + 0.25 per steel tile still hidden) Mult" },
+
+    { "id": "metal_detector", "name": "Metal Detector", "price": 3, "effect": "MetalDetector", "radius": 2,
+      "text": "Count the mines within 2 tiles of the cursor" },
+    { "id": "dynamite", "name": "Dynamite", "price": 6, "effect": "Dynamite", "radius": 1,
+      "text": "Blow up the cursor's 3x3: mines are defused for free, safe tiles open (scores as one action)" },
+    { "id": "compass", "name": "Compass", "price": 3, "effect": "Compass", "durationMs": 3000,
+      "text": "The safest hidden tile glows for 3 s" },
+    { "id": "time_stop", "name": "Time Stop", "price": 5, "effect": "TimeStop", "durationMs": 6000,
+      "text": "Stop the combo timer and the event's timers for 6 s" },
+    { "id": "mulligan", "name": "Mulligan", "price": 5, "effect": "Mulligan",
+      "text": "Undo your last mine dig: the heart and the combo come back (before your next action)" }
+  ]
+}

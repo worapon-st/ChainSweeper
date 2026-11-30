@@ -1,0 +1,27 @@
+{
+  // GAMELOGIC §12 kits (starting setups), in carousel order. The first kit is the default (Classic).
+  // "rules": the same rule-modifier keys as stakes.json (see there). "unlock": what unlocks the kit (GAMELOGIC §11.2
+  // "unlocks add new kits"; the conditions themselves are an open question in CLAUDE.md):
+  //   { "type": "always" } | { "type": "reachAnte", "ante": n } | { "type": "reachCombo", "combo": n }
+  //   | { "type": "beatBoss", "boss": "<boss id>" } | { "type": "winRun" }
+  // "unlockText": the hint shown on a locked kit (required unless "always").
+  "kits": [
+    { "id": "classic", "name": "Classic", "text": "The standard game.",
+      "unlock": { "type": "always" }, "rules": {} },
+    { "id": "hex_kit", "name": "Hex Kit", "text": "+1 item slot (11). All boards are hex.",
+      "unlock": { "type": "beatBoss", "boss": "the_hive" }, "unlockText": "Beat The Hive",
+      "rules": { "itemSlots": 1, "boardShape": "hex" } },
+    { "id": "speed_kit", "name": "Speed Kit", "text": "Combo window +1 s. 2 hearts.",
+      "unlock": { "type": "reachCombo", "combo": 20 }, "unlockText": "Reach a x20 combo",
+      "rules": { "comboWindowMs": 1000, "startingHearts": 2 } },
+    { "id": "gambler_kit", "name": "Gambler Kit", "text": "No-guess is off. Dig a forced guess safely: next action x2 Mult.",
+      "unlock": { "type": "reachAnte", "ante": 5 }, "unlockText": "Reach Ante 5",
+      "rules": { "noGuess": false, "guessRewardMult": 2 } },
+    { "id": "desert_kit", "name": "Desert Kit", "text": "Start with Sand Sifter. Sandstorm on every board.",
+      "unlock": { "type": "beatBoss", "boss": "the_dune" }, "unlockText": "Beat The Dune",
+      "rules": { "startingItems": ["sand_sifter"], "forcedEvent": "sandstorm" } },
+    { "id": "lantern_kit", "name": "Lantern Kit", "text": "Start with Fog Lamp. Fog on every board.",
+      "unlock": { "type": "beatBoss", "boss": "the_veil" }, "unlockText": "Beat The Veil",
+      "rules": { "startingItems": ["fog_lamp"], "forcedEvent": "fog" } }
+  ]
+}

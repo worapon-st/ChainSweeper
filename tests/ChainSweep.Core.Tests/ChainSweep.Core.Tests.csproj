@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Lets the net8.0 tests run on a machine that only has a newer runtime. -->
+    <RollForward>Major</RollForward>
+    <!-- AllocationTests: tier-0 -> tier-1 transitions (OSR, call counting) put a few runtime bytes on the test thread
+         at random moments, so the zero-allocation counts flake. Fully optimised JIT from the start keeps them exact. -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ChainSweep.Core\ChainSweep.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Copy data/ next to the test binaries so Tuning.Load(path) is tested against the real file. -->
+  <ItemGroup>
+    <None Include="..\..\data\*.json" Link="data\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
